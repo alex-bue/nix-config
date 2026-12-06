@@ -1,12 +1,11 @@
 { config, inputs, ... }:
 let
-  inherit (config.flake.modules) darwin homeManager;
+  inherit (config.flake.modules) darwin;
 in
 {
-  flake.modules.darwin.ab-mbp-m3 = {
+  flake.modules.darwin.ab-mbp-m3 = { pkgs, ... }: {
     imports = [
       darwin.alexander
-      darwin.home-manager
       darwin.homebrew
       darwin.nix
       darwin.fonts
@@ -38,15 +37,10 @@ in
       darwin.subsurface
       darwin.zotero
     ];
-    home-manager.users.ab = {
-      imports = [
-        homeManager.alexander
-        homeManager.gui
-        homeManager.aerospace
-      ];
-      home.username = "ab";
-      home.homeDirectory = "/Users/ab";
-    };
+    environment.systemPackages = with pkgs; [
+      just
+      nh
+    ];
     networking.hostName = "ab-mbp-m3";
     nixpkgs.hostPlatform = "aarch64-darwin";
     system.stateVersion = 5;
