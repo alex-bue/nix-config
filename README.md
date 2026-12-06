@@ -45,7 +45,8 @@ facets from concrete hosts.
 - `gui` extends `base` with the cross-platform Ghostty and WezTerm facets.
 - Graphical hosts add their platform desktop facets directly: AeroSpace on
   Darwin, or Niri and Noctalia on Linux.
-- `ab-mbp-m3` and `nixos-vm` use `gui`; `personal-wsl` uses `base`.
+- `nixos-vm` uses `gui`; `personal-wsl` uses `base`.
+- On `ab-mbp-m3`, chezmoi owns the dotfiles and mise installs user CLI tools.
 - System applications, services, hardware, and platform settings remain
   explicitly composed by their concrete host.
 
