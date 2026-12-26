@@ -6,8 +6,8 @@
       enable = true;
       onActivation = {
         autoUpdate = true;
-        upgrade = true;
-        cleanup = "none";
+        upgrade = false;
+        cleanup = "uninstall";
       };
     };
     nix-homebrew = {

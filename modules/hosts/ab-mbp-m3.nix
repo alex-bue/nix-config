@@ -35,6 +35,7 @@ in
       darwin.spotify
       darwin.steam
       darwin.subsurface
+      darwin.syncthing
       darwin.zotero
     ];
     environment.systemPackages = with pkgs; [
