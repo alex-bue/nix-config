@@ -1,49 +1,53 @@
 # Nix configuration
 
-This flake manages the macOS host `ab-mbp-m3` and the experimental ARM64
-NixOS host `nixos-vm`. WSL uses the standalone
-[dotfiles bootstrap](https://github.com/alex-bue/dotfiles) without a Nix target.
+Nix manages system settings, services, fonts and GUI apps. Each host in
+[`modules/hosts`](modules/hosts) selects the modules it needs. macOS uses
+nix-darwin and Homebrew. NixOS uses native system modules.
 
-## Architecture
+[Dotfiles](https://github.com/alex-bue/dotfiles) are installed separately.
+Chezmoi manages personal settings and mise installs CLI tools. On WSL,
+follow the dotfiles README directly.
 
-Read the [ownership and migration guide](docs/environment-ownership.md)
-before adding software or moving an existing installation. Nix manages the
-machine and GUI installations. Chezmoi manages personal settings, including
-desktop preferences. Mise supplies personal commands and runtimes.
+## First install
 
-Every Nix file under `modules/` is a flake-parts module discovered by
-`import-tree`. Publish typed facets through `flake.modules.{darwin,nixos}`.
-The hosts under `modules/hosts/` explicitly select which facets to activate.
-For example, the WezTerm aspect installs a macOS cask or a NixOS package.
-Its Lua configuration lives in dotfiles.
+**macOS (Apple Silicon)** — Install the Xcode Command Line Tools with
+`xcode-select --install` and [Determinate Nix](https://determinate.systems/nix/).
+Open a new terminal. The Mac configuration assumes the account `ab`.
 
-## Commands
+**NixOS (ARM64 VM)** — [Install NixOS](https://nixos.org/download/#nixos-iso)
+with the user `alex`. Nix is included. Run `nix-shell -p git` if Git is missing.
 
-The `justfile` remains the command-line entry point:
+Clone the repository on the target machine.
 
 ```sh
-just
-just build
-just build nixos-vm
-just switch
-just check
-just fmt
-just update
-just update-one nixpkgs
-just upgrade
-just gc
+git clone https://github.com/alex-bue/nix-config.git
+cd nix-config
 ```
 
-`build` never activates a configuration. `switch` and `upgrade` do activate
-one and should only be run intentionally on the managed target.
+On macOS, bootstrap nix-darwin.
 
-## Adding configuration
+```sh
+sudo nix run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake .#ab-mbp-m3
+```
 
-1. Add or extend the owning concept under `modules/`.
-2. Publish each implementation under its real module class.
-3. Import facets from each concrete host that consumes them.
-4. Keep non-Nix assets beside the owning aspect.
-5. Run `just fmt`, `just check`, and build every affected output.
+On NixOS, first match the disk UUIDs and boot settings in
+[the VM hardware module](modules/hardware/nixos-vm.nix) to the installed
+system. Compare with `/etc/nixos/hardware-configuration.nix`.
 
-Do not add filesystem import registries, platform package dumps, feature-enable
-flags, or global `specialArgs` merely to connect aspects.
+```sh
+sudo env NIX_CONFIG='experimental-features = nix-command flakes' nixos-rebuild switch --flake .#nixos-vm
+```
+
+## Deploy changes
+
+After the first install, open a new shell in the repository. Use the local
+host name in place of `ab-mbp-m3` on the VM (`nixos-vm`).
+
+```sh
+just check
+just build ab-mbp-m3    # Build without activating
+just switch ab-mbp-m3   # Apply to this machine
+```
+
+Run `just` to list recipes. Use `just update` to refresh flake inputs before
+checking and deploying an upgrade.

@@ -4,16 +4,15 @@ Scope: whole repository.
 
 ## Environment ownership
 
-Follow [the ownership decision](docs/environment-ownership.md) before adding
-a package, service or file. Check active host imports and the corresponding
+Before adding software or settings, check host imports and the corresponding
 [dotfiles](https://github.com/alex-bue/dotfiles) manifest and templates.
 
 - Nix owns machine integration, services, fonts and GUI installation.
   Prefer nixpkgs for Nix-owned resources. Use declarative Homebrew on macOS.
 - Route personal commands and runtimes to mise in dotfiles, personal settings
   including GUI preferences to chezmoi, and project dependencies to the project.
-- Keep one writer per target. Document bootstrap or platform exceptions in
-  the decision. Keep secrets and generated state out of both repositories.
+- Keep one writer per target. Keep secrets and generated state out of both
+  repositories.
 - Keep Home Manager out of the flake. WSL uses the portable dotfiles bootstrap.
 - Explain cross-repository changes and validate each repository separately.
   Keep system builds independent of dotfiles.
