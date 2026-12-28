@@ -5,6 +5,13 @@ and the standalone `ab@personal-wsl` Home Manager configuration.
 
 ## Architecture
 
+Read the [environment ownership decision](docs/environment-ownership.md)
+before adding packages or settings. Nix owns the machine and GUI installs.
+Chezmoi owns personal settings and mise supplies personal commands. The
+Linux Home Manager compositions below are being phased out.
+
+### Current module layout
+
 The repository uses a dendritic, aspect-oriented architecture. Every Nix file
 under `modules/` is a flake-parts module discovered recursively by
 `import-tree`. Files publish typed facets through

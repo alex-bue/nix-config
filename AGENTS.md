@@ -2,6 +2,23 @@
 
 Scope: whole repository.
 
+## Environment ownership
+
+Follow [the ownership decision](docs/environment-ownership.md) before adding
+a package, service or file. Check active host imports and the corresponding
+[dotfiles](https://github.com/alex-bue/dotfiles) manifest and templates.
+
+- Nix owns machine integration, services, fonts and GUI installation.
+  Prefer nixpkgs for Nix-owned resources. Use declarative Homebrew on macOS.
+- Route personal commands and runtimes to mise in dotfiles, personal settings
+  including GUI preferences to chezmoi, and project dependencies to the project.
+- Keep one writer per target. Document bootstrap or platform exceptions in
+  the decision. Keep secrets and generated state out of both repositories.
+- Home Manager is being retired. Maintain existing Linux behavior until
+  replacement coverage is verified. Do not introduce new Home Manager ownership.
+- Explain cross-repository changes and validate each repository separately.
+  Keep system builds independent of dotfiles.
+
 ## Operating rules
 
 - Commit completed changes locally. Do not push, deploy, switch configurations,
@@ -13,7 +30,7 @@ Scope: whole repository.
 - Prefer simple declarative Nix changes over ad hoc scripts or imperative setup.
 - Use the `justfile` recipes for repository workflows. Check command help when
   behavior or flags are uncertain.
-- Use packages already available from nixpkgs before adding local package
+- For Nix-owned resources, use packages already available from nixpkgs before adding local package
   definitions or vendored sources.
 - Treat in-tree modules and options as internal. Update all in-repository call
   sites when changing them; do not retain compatibility aliases solely for

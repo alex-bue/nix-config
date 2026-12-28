@@ -1,5 +1,7 @@
 # Home Manager activation
 
+For migration and new work, see [environment ownership](environment-ownership.md).
+
 Each user and target has one activation owner:
 
 | Target | Activation owner | Home Manager composition |
