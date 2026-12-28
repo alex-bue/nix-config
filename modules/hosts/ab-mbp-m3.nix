@@ -10,32 +10,31 @@ in
       darwin.nix
       darwin.fonts
       darwin.darwin-defaults
-      darwin.dbeaver
+      # darwin.dbeaver
       darwin.docker-desktop
       darwin.vscode
       darwin.aerospace
       darwin.ghostty
-      darwin.wezterm
-      darwin.alfred
-      darwin.anydesk
+      # darwin.wezterm
+      # darwin.alfred
+      # darwin.anydesk
       darwin.anki
       darwin.betterdisplay
       darwin.bitwarden
-      darwin.calibre
+      # darwin.calibre
       darwin.chrome
       darwin.discord
       darwin.firefox
       darwin.iina
-      darwin.karabiner-elements
-      darwin.logi-options
+      # darwin.logi-options
       darwin.obsidian
       darwin.raycast
-      darwin.scroll-reverser
       darwin.skim
       darwin.spotify
       darwin.steam
       darwin.subsurface
-      darwin.zotero
+      darwin.vorssaint
+      # darwin.zotero
     ];
     environment.systemPackages = with pkgs; [
       just
