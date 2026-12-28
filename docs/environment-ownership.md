@@ -1,6 +1,6 @@
 # Decision 001 – Portable personal environment
 
-Accepted direction. Migration is in progress.
+Accepted. Existing installations require the manual handover below.
 
 A fresh Ubuntu or WSL account with Git and curl should be able to reproduce
 the terminal environment without Nix. Rebuilding a managed machine should
@@ -51,9 +51,13 @@ Check command resolution in both a fresh login and a project shell.
 
 - Git and curl must be available before first bootstrap. Chezmoi can install
   mise when missing. Neither tool should depend on its own manifest.
-- On ab-mbp-m3, Nix supplies nh and just for maintenance before dotfiles
+- On both managed hosts, Nix supplies nh and just for maintenance before dotfiles
   exist. Mise also supplies just for portable use. Keep system recipes
   compatible with both until maintenance no longer requires a separate copy.
+- On the VM, Nix supplies chezmoi, unzip and a compiler for bootstrap and
+  editor builds, nix-ld for upstream Linux binaries, nix-direnv for Nix
+  environments and wl-clipboard for Wayland. Revisit these when the
+  respective platform requirements disappear.
 
 | Owner | Install and update | Remove and recover |
 | --- | --- | --- |
@@ -64,26 +68,33 @@ Check command resolution in both a fresh login and a project shell.
 Temporary trials may stay local. Check activation cleanup before relying on
 an undeclared package. Promote successful trials through the same rules.
 
-## Retiring Home Manager
+## Handover from Home Manager
 
-The [current activation map](home-manager.md) still applies. macOS uses the
-portable split. WSL uses standalone Home Manager and the NixOS VM embeds it.
-Existing Linux declarations are migration work. Freeze new ownership there.
+For a fresh WSL installation use Ubuntu and follow the dotfiles README.
+For a fresh VM build the host first, then initialize dotfiles as alex.
+Use the matching dotfiles revision with Niri and Noctalia support before
+relying on a graphical login. Keep a working terminal or TTY available.
 
-1. Inventory active packages, file targets, symlinks and session dependencies.
-   Compare rendered settings and preserve intentional host differences.
-2. Test the dotfiles bootstrap twice in a disposable Ubuntu home. Verify
-   shell startup, command paths and tool versions without Nix.
-3. Migrate WSL first. Back up local edits, release old managed targets through
-   the previous owner, then inspect the chezmoi diff before handing over.
-   Stop on unexpected files. Keep the prior generation and source available
-   for rollback, releasing new writers before restoring old ones.
-4. Move VM session integration, including Niri and Noctalia startup, to NixOS.
-   Verify ARM64 binaries, dynamic linking, login and desktop shortcuts in a
-   disposable VM. Apply the same file handover to personal preferences.
-5. After parity, remove obsolete Home Manager outputs, modules, inputs,
-   recipes and docs. Review lock changes separately. Add checks for known
-   collisions once the target mappings are stable.
+For an existing installation, schedule this separately from building the
+flake. Removing declarations from Git leaves existing home files in place.
 
-Validate both repositories independently. A passing system build does not
-verify the user's shell or desktop. Live activation requires explicit approval.
+1. Save the previous system or standalone generation and both repository
+   revisions. Back up personal files and inventory managed links, user
+   services and shell startup files. Keep the old checkout available.
+2. Stage the new dotfiles without applying. Compare rendered settings with
+   existing ones using `chezmoi diff`. Preserve local edits and Git identity.
+   The portable shell defaults replace the old Zsh plugins. Tmux is disabled
+   by default. Statix is no longer globally installed.
+3. On WSL, retire the standalone installation using the previous Home Manager
+   installation after reviewing its uninstall operation. On the VM, activate
+   the validated replacement system only during the approved migration.
+   Check for stale user units, profiles and links into old generations.
+   Move aside only confirmed obsolete targets. Stop on unknown ownership.
+4. Review the diff again, apply dotfiles as the user, and open a fresh shell.
+   Verify Git identity, editor, mise tool paths and direnv. On the VM verify
+   Niri, Noctalia, terminal shortcuts and clipboard. Check a second diff.
+   Use `just gc` deliberately on managed hosts. The old user cleanup timer
+   and implicit nh flake path are no longer configured.
+5. For rollback, stop new writers, restore saved files and reactivate the
+   previous generation with its original checkout before resuming changes.
+   Keep the old generation until the replacement passes login checks.

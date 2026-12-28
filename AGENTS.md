@@ -14,8 +14,7 @@ a package, service or file. Check active host imports and the corresponding
   including GUI preferences to chezmoi, and project dependencies to the project.
 - Keep one writer per target. Document bootstrap or platform exceptions in
   the decision. Keep secrets and generated state out of both repositories.
-- Home Manager is being retired. Maintain existing Linux behavior until
-  replacement coverage is verified. Do not introduce new Home Manager ownership.
+- Keep Home Manager out of the flake. WSL uses the portable dotfiles bootstrap.
 - Explain cross-repository changes and validate each repository separately.
   Keep system builds independent of dotfiles.
 
@@ -45,17 +44,15 @@ a package, service or file. Check active host imports and the corresponding
 - `flake.nix` is a minimal flake-parts and import-tree bootstrap.
 - Every `.nix` file under `modules/` is an automatically discovered
   flake-parts module.
-- `modules/apps/`, `modules/cli/`, `modules/development/`, and similar
+- `modules/apps/`, `modules/desktop/`, `modules/system/`, and similar
   directories organize aspects by concept rather than platform.
 - Aspects publish typed modules through `flake.modules.<class>.<aspect>`.
-- `modules/base.nix` and `modules/gui.nix` contain shared Home Manager
-  compositions; `modules/hosts/` defines concrete configurations and outputs.
+- `modules/hosts/` defines concrete configurations and outputs.
 - `modules/hardware/` publishes typed hardware facets used by hosts.
 - `docs/` contains supporting documentation.
 
 Automatic discovery only evaluates flake-parts modules; it does not activate
-their published facets. Keep activation explicit through the small Home Manager
-environment compositions and concrete hosts. Directory placement is for
+their published facets. Keep activation explicit through concrete hosts. Directory placement is for
 navigation and must not determine the dependency graph. Keep raw configuration
 assets beside their owning aspect.
 
@@ -65,7 +62,7 @@ assets beside their owning aspect.
   existing brace layout.
 - Prefer small, task-focused aspects that own all platform implementations of a
   concept.
-- Publish reusable facets through the real `darwin`, `nixos`, or `homeManager`
+- Publish reusable facets through the real `darwin` or `nixos`
   class; do not use generic modules to bypass type checking.
 - Prefer composition over feature-enable options, global `specialArgs`, or
   `_module.args` wiring.
@@ -75,7 +72,7 @@ assets beside their owning aspect.
 - Run `just fmt` and `just check` for every change.
 - Build affected host outputs when changing shared or platform modules:
   `just build <hostname>` on the matching platform.
-- For new aspects, verify the facet is composed by an environment or host and that
+- For new aspects, verify the facet is composed by a host and that
   evaluation includes the expected package, service, or setting.
 - Never run `just switch` as validation unless explicitly asked; it activates
   the configuration on the current host.
