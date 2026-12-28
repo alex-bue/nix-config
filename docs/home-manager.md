@@ -31,8 +31,7 @@ On `ab-mbp-m3`, nix-darwin owns system settings, fonts, and Homebrew casks.
 It also provides `nh` and `just` for system maintenance. Chezmoi owns the
 shell and app dotfiles. It applies Ghostty and WezTerm configs everywhere and
 the AeroSpace config on macOS. Mise installs the user CLI tools from the
-chezmoi manifest. The Karabiner JSON is kept here for reference and edited
-through Karabiner.
+chezmoi manifest.
 
 The `pre-chezmoi-darwin` tag records the earlier Home Manager setup.
 
