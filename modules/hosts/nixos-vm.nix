@@ -1,13 +1,12 @@
 { config, inputs, ... }:
 let
-  inherit (config.flake.modules) nixos homeManager;
+  inherit (config.flake.modules) nixos;
 in
 {
   flake.modules.nixos.nixos-vm = {
     imports = [
       nixos.nixos-vm-hardware
       nixos.alexander
-      nixos.home-manager
       nixos.nix
       nixos.fonts
       nixos.shell
@@ -17,6 +16,7 @@ in
       nixos.keyring
       nixos.networkmanager
       nixos.niri
+      nixos.noctalia
       nixos.pipewire
       nixos.polkit
       nixos.portal
@@ -25,16 +25,15 @@ in
       nixos.ghostty
       nixos.wezterm
     ];
-    home-manager.users.alex = {
-      imports = [
-        homeManager.alexander
-        homeManager.gui
-        homeManager.niri
-        homeManager.noctalia
-      ];
-      home.username = "alex";
-      home.homeDirectory = "/home/alex";
-    };
+    # System fallback for first login. A personal Niri config takes precedence.
+    environment.etc."niri/config.kdl".text = ''
+      spawn-at-startup "noctalia-shell"
+      binds {
+          Mod+Return { spawn "wezterm"; }
+          Mod+Space { spawn "fuzzel"; }
+          Mod+Shift+E { quit; }
+      }
+    '';
     system.stateVersion = "24.11";
     time.timeZone = "Europe/Copenhagen";
     virtualisation.vmware.guest.enable = true;

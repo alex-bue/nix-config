@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 {
   systems = [
     "aarch64-darwin"
@@ -10,6 +10,11 @@
     { pkgs, ... }:
     {
       formatter = pkgs.nixfmt;
+      checks.ownership =
+        assert !(inputs ? home-manager);
+        assert !(config.flake ? homeConfigurations);
+        assert !(config.flake.modules ? homeManager);
+        pkgs.runCommand "check-system-ownership" { } "touch $out";
       checks.formatting =
         pkgs.runCommand "check-nix-formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; }
           ''

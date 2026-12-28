@@ -13,7 +13,9 @@
     };
     system.checks.verifyNixPath = false;
   };
-  flake.modules.nixos.nix = {
+  flake.modules.nixos.nix = { pkgs, ... }: {
+    programs.nh.enable = true;
+    environment.systemPackages = [ pkgs.just ];
     nix = {
       enable = true;
       settings = {

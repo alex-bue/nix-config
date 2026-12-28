@@ -1,89 +1,53 @@
 # Nix configuration
 
-This flake manages the `ab-mbp-m3` macOS host, the `nixos-vm` NixOS host,
-and the standalone `ab@personal-wsl` Home Manager configuration.
+Nix manages system settings, services, fonts and GUI apps. Each host in
+[`modules/hosts`](modules/hosts) selects the modules it needs. macOS uses
+nix-darwin and Homebrew. NixOS uses native system modules.
 
-## Architecture
+[Dotfiles](https://github.com/alex-bue/dotfiles) are installed separately.
+Chezmoi manages personal settings and mise installs CLI tools. On WSL,
+follow the dotfiles README directly.
 
-The repository uses a dendritic, aspect-oriented architecture. Every Nix file
-under `modules/` is a flake-parts module discovered recursively by
-`import-tree`. Files publish typed facets through
-`flake.modules.{darwin,nixos,homeManager}`; directory placement is only for
-human navigation.
+## First install
 
-Concepts own their configuration across platforms. For example,
-`modules/apps/wezterm/default.nix` owns the Homebrew installation, NixOS
-package, Home Manager files, and colocated Lua configuration. The `base` and
-`gui` Home Manager environments compose user-facing facets, while host modules
-compose system facets alongside identity, hardware, and state versions.
+**macOS (Apple Silicon)** — Install the Xcode Command Line Tools with
+`xcode-select --install` and [Determinate Nix](https://determinate.systems/nix/).
+Open a new terminal. The Mac configuration assumes the account `ab`.
 
-```text
-modules/
-├── apps/          cross-platform and desktop applications
-├── cli/           terminal programs and configuration
-├── development/   persistent development tools
-├── desktop/       compositors and desktop integration
-├── networking/    networking facilities
-├── services/      system services
-├── system/        platform infrastructure and defaults
-├── hardware/      typed hardware facets
-├── users/         user accounts and identity
-├── base.nix        shared terminal Home Manager composition
-├── gui.nix         shared graphical Home Manager composition
-├── hosts/         system compositions and concrete outputs
-└── flake/         flake-parts infrastructure and repository tooling
-```
+**NixOS (ARM64 VM)** — [Install NixOS](https://nixos.org/download/#nixos-iso)
+with the user `alex`. Nix is included. Run `nix-shell -p git` if Git is missing.
 
-Adding a `.nix` file below `modules/` automatically evaluates it as a
-flake-parts module. It must not be a raw NixOS, nix-darwin, or Home Manager
-module. Publish raw typed modules through `flake.modules` and import those
-facets from concrete hosts.
-
-## Composition
-
-- `base` composes the shared terminal, editor, and repository environment.
-- `gui` extends `base` with the cross-platform Ghostty and WezTerm facets.
-- Graphical hosts add their platform desktop facets directly: AeroSpace on
-  Darwin, or Niri and Noctalia on Linux.
-- `nixos-vm` uses `gui`; `personal-wsl` uses `base`.
-- On `ab-mbp-m3`, chezmoi owns the dotfiles and mise installs user CLI tools.
-- System applications, services, hardware, and platform settings remain
-  explicitly composed by their concrete host.
-
-These environments are plain typed Home Manager modules, not a general role or
-profile framework.
-
-## Commands
-
-The `justfile` remains the command-line entry point:
+Clone the repository on the target machine.
 
 ```sh
-just
-just build
-just build nixos-vm
-just build 'ab@personal-wsl'
-just switch
-just check
-just fmt
-just update
-just update-one nixpkgs
-just upgrade
-just gc
+git clone https://github.com/alex-bue/nix-config.git
+cd nix-config
 ```
 
-`build` never activates a configuration. `switch` and `upgrade` do activate
-one and should only be run intentionally on the managed target.
+On macOS, bootstrap nix-darwin.
 
-## Adding configuration
+```sh
+sudo nix run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake .#ab-mbp-m3
+```
 
-1. Add or extend the owning concept under `modules/`.
-2. Publish each implementation under its real module class.
-3. Import Home Manager facets from `base` or `gui`; import system facets from
-   each concrete host that consumes them.
-4. Keep non-Nix assets beside the owning aspect.
-5. Run `just fmt`, `just check`, and build every affected output.
+On NixOS, first match the disk UUIDs and boot settings in
+[the VM hardware module](modules/hardware/nixos-vm.nix) to the installed
+system. Compare with `/etc/nixos/hardware-configuration.nix`.
 
-Do not add filesystem import registries, platform package dumps, feature-enable
-flags, or global `specialArgs` merely to connect aspects.
+```sh
+sudo env NIX_CONFIG='experimental-features = nix-command flakes' nixos-rebuild switch --flake .#nixos-vm
+```
 
-See [Home Manager activation](docs/home-manager.md) for activation ownership.
+## Deploy changes
+
+After the first install, open a new shell in the repository. Use the local
+host name in place of `ab-mbp-m3` on the VM (`nixos-vm`).
+
+```sh
+just check
+just build ab-mbp-m3    # Build without activating
+just switch ab-mbp-m3   # Apply to this machine
+```
+
+Run `just` to list recipes. Use `just update` to refresh flake inputs before
+checking and deploying an upgrade.

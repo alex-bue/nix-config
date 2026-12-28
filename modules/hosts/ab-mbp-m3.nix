@@ -33,6 +33,7 @@ in
       darwin.spotify
       darwin.steam
       darwin.subsurface
+      darwin.syncthing
       darwin.vorssaint
       # darwin.zotero
     ];

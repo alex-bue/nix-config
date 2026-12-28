@@ -61,7 +61,7 @@
 
       hitoolbox.AppleFnUsageType = "Change Input Source";
       screencapture.target = "clipboard";
-      spaces.spans-displays = true;
+      spaces.spans-displays = false;
 
       trackpad = {
         Clicking = true;
@@ -72,11 +72,13 @@
       };
 
       WindowManager = {
+        GloballyEnabled = true; # Stage Manager
         AppWindowGroupingBehavior = true;
         EnableStandardClickToShowDesktop = false;
-        EnableTilingByEdgeDrag = false;
-        EnableTilingOptionAccelerator = false;
-        EnableTopTilingByEdgeDrag = false;
+        EnableTiledWindowMargins = true;
+        EnableTilingByEdgeDrag = true;
+        EnableTilingOptionAccelerator = true;
+        EnableTopTilingByEdgeDrag = true;
       };
     };
 

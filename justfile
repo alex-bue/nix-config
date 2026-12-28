@@ -3,11 +3,11 @@ set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 default:
     @just --list
 
-# Build the current machine or Home Manager profile without activating it
+# Build a macOS or NixOS host without activating it
 build target="":
     @just _nh build {{ quote(target) }}
 
-# Build and activate the current machine or Home Manager profile
+# Build and activate a macOS or NixOS host
 switch target="":
     @just _nh switch {{ quote(target) }}
 
@@ -45,35 +45,25 @@ _nh action target:
     target={{ quote(target) }}
 
     case "$(uname -s)" in
-        Darwin)
-            if [[ -n "$target" ]]; then
-                nh darwin "$action" . -H "$target"
-            else
-                nh darwin "$action" .
-            fi
-            ;;
+        Darwin) platform=darwin ;;
         Linux)
-            if [[ -e /etc/NIXOS ]]; then
-                if [[ -n "$target" ]]; then
-                    nh os "$action" . -H "$target"
-                else
-                    nh os "$action" .
-                fi
-            elif [[ -n "$target" ]]; then
-                nh home "$action" . -c "$target"
-            elif [[ -n "${NH_HOME_CONFIG:-}" ]]; then
-                nh home "$action" . -c "$NH_HOME_CONFIG"
-            else
-                echo "No Home Manager configuration specified." >&2
-                echo "Use: just $action <configuration>" >&2
+            if [[ ! -e /etc/NIXOS ]]; then
+                echo "This recipe requires NixOS or macOS." >&2
                 exit 1
             fi
+            platform=os
             ;;
         *)
             echo "Unsupported operating system: $(uname -s)" >&2
             exit 1
             ;;
     esac
+
+    if [[ -n "$target" ]]; then
+        nh "$platform" "$action" . -H "$target"
+    else
+        nh "$platform" "$action" .
+    fi
 
 alias b := build
 alias s := switch

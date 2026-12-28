@@ -2,6 +2,21 @@
 
 Scope: whole repository.
 
+## Environment ownership
+
+Before adding software or settings, check host imports and the corresponding
+[dotfiles](https://github.com/alex-bue/dotfiles) manifest and templates.
+
+- Nix owns machine integration, services, fonts and GUI installation.
+  Prefer nixpkgs for Nix-owned resources. Use declarative Homebrew on macOS.
+- Route personal commands and runtimes to mise in dotfiles, personal settings
+  including GUI preferences to chezmoi, and project dependencies to the project.
+- Keep one writer per target. Keep secrets and generated state out of both
+  repositories.
+- Keep Home Manager out of the flake. WSL uses the portable dotfiles bootstrap.
+- Explain cross-repository changes and validate each repository separately.
+  Keep system builds independent of dotfiles.
+
 ## Operating rules
 
 - Commit completed changes locally. Do not push, deploy, switch configurations,
@@ -13,7 +28,7 @@ Scope: whole repository.
 - Prefer simple declarative Nix changes over ad hoc scripts or imperative setup.
 - Use the `justfile` recipes for repository workflows. Check command help when
   behavior or flags are uncertain.
-- Use packages already available from nixpkgs before adding local package
+- For Nix-owned resources, use packages already available from nixpkgs before adding local package
   definitions or vendored sources.
 - Treat in-tree modules and options as internal. Update all in-repository call
   sites when changing them; do not retain compatibility aliases solely for
@@ -28,17 +43,15 @@ Scope: whole repository.
 - `flake.nix` is a minimal flake-parts and import-tree bootstrap.
 - Every `.nix` file under `modules/` is an automatically discovered
   flake-parts module.
-- `modules/apps/`, `modules/cli/`, `modules/development/`, and similar
+- `modules/apps/`, `modules/desktop/`, `modules/system/`, and similar
   directories organize aspects by concept rather than platform.
 - Aspects publish typed modules through `flake.modules.<class>.<aspect>`.
-- `modules/base.nix` and `modules/gui.nix` contain shared Home Manager
-  compositions; `modules/hosts/` defines concrete configurations and outputs.
+- `modules/hosts/` defines concrete configurations and outputs.
 - `modules/hardware/` publishes typed hardware facets used by hosts.
 - `docs/` contains supporting documentation.
 
 Automatic discovery only evaluates flake-parts modules; it does not activate
-their published facets. Keep activation explicit through the small Home Manager
-environment compositions and concrete hosts. Directory placement is for
+their published facets. Keep activation explicit through concrete hosts. Directory placement is for
 navigation and must not determine the dependency graph. Keep raw configuration
 assets beside their owning aspect.
 
@@ -48,7 +61,7 @@ assets beside their owning aspect.
   existing brace layout.
 - Prefer small, task-focused aspects that own all platform implementations of a
   concept.
-- Publish reusable facets through the real `darwin`, `nixos`, or `homeManager`
+- Publish reusable facets through the real `darwin` or `nixos`
   class; do not use generic modules to bypass type checking.
 - Prefer composition over feature-enable options, global `specialArgs`, or
   `_module.args` wiring.
@@ -58,7 +71,7 @@ assets beside their owning aspect.
 - Run `just fmt` and `just check` for every change.
 - Build affected host outputs when changing shared or platform modules:
   `just build <hostname>` on the matching platform.
-- For new aspects, verify the facet is composed by an environment or host and that
+- For new aspects, verify the facet is composed by a host and that
   evaluation includes the expected package, service, or setting.
 - Never run `just switch` as validation unless explicitly asked; it activates
   the configuration on the current host.
