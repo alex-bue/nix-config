@@ -26,15 +26,14 @@ in
       darwin.discord
       darwin.firefox
       darwin.iina
-      darwin.karabiner-elements
       darwin.logi-options
       darwin.obsidian
       darwin.raycast
-      darwin.scroll-reverser
       darwin.skim
       darwin.spotify
       darwin.steam
       darwin.subsurface
+      darwin.vorssaint
       darwin.zotero
     ];
     environment.systemPackages = with pkgs; [
